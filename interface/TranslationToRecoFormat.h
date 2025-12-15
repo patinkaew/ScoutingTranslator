@@ -53,6 +53,8 @@ reco::PFJet createRecoPFJet(const Run3ScoutingPFJet&);
 reco::PFMET createRecoPFMET(const double&, const double&);
 
 /* Electron */
+reco::CaloCluster createSeedRecoCaloCluster(const Run3ScoutingElectron&);
+reco::SuperCluster createRecoSuperCluster(const Run3ScoutingElectron&);
 reco::GsfTrack createRecoGsfTrack(const Run3ScoutingElectron&, const unsigned int);
 reco::GsfElectron createRecoGsfElectron(const Run3ScoutingElectron&);
 

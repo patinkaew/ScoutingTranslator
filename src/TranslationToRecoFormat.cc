@@ -149,6 +149,26 @@ reco::PFMET createRecoPFMET(const double &scoutingMETpt, const double &scoutingM
 /************/
 /* Electron */
 /************/
+reco::CaloCluster createSeedRecoCaloCluster(const Run3ScoutingElectron& scoutingElectron) {
+  // fill four-momentum
+  reco::Candidate::LorentzVector p4(math::PtEtaPhiMLorentzVector(scoutingElectron.pt(), scoutingElectron.eta(), scoutingElectron.phi(), scoutingElectron.m()));
+
+  reco::CaloCluster seedCaloCluster(scoutingElectron.rawEnergy(), math::XYZPoint(0, 0, 0)); // can we estimate position from seedId?
+  
+  seedCaloCluster.setSeed(scoutingElectron.seedId());
+
+  return seedCaloCluster;
+}
+
+reco::SuperCluster createRecoSuperCluster(const Run3ScoutingElectron& scoutingElectron) {
+  // fill four-momentum
+  reco::Candidate::LorentzVector p4(math::PtEtaPhiMLorentzVector(scoutingElectron.pt(), scoutingElectron.eta(), scoutingElectron.phi(), scoutingElectron.m()));
+
+  reco::SuperCluster superCluster(p4.energy(), reco::Candidate::Point(0, 0, 0));
+  superCluster.setPreshowerEnergy(scoutingElectron.preshowerEnergy());
+
+  return superCluster;
+}
 
 reco::GsfTrack createRecoGsfTrack(const Run3ScoutingElectron& scoutingElectron, const unsigned int trackIndex) {
   // fill chi2, ndof
@@ -227,7 +247,6 @@ reco::SuperCluster createRecoSuperCluster(const Run3ScoutingPhoton& scoutingPhot
   reco::Candidate::LorentzVector p4(math::PtEtaPhiMLorentzVector(scoutingPhoton.pt(), scoutingPhoton.eta(), scoutingPhoton.phi(), scoutingPhoton.m()));
 
   reco::SuperCluster superCluster(p4.energy(), reco::Candidate::Point(0, 0, 0));
-  //superCluster.setRawEnergy(scoutingPhoton.rawEnergy());
   superCluster.setPreshowerEnergy(scoutingPhoton.preshowerEnergy());
 
   return superCluster;
