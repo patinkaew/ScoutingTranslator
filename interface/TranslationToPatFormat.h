@@ -38,7 +38,7 @@ pat::Jet createPatJet(const Run3ScoutingPFJet&);
 /* Electron */
 reco::LeafCandidate createRecoLeafCandidate(const Run3ScoutingElectron&);
 pat::Particle createPatParticle(const Run3ScoutingElectron&);
-pat::Electron createPatElectron(const Run3ScoutingElectron&, const int = -1);
+pat::Electron createPatElectron(const Run3ScoutingElectron&, const int = -1, const bool = false);
 
 /* Photon */
 reco::LeafCandidate createRecoLeafCandidate(const Run3ScoutingPhoton&);

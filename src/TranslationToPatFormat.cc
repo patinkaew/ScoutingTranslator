@@ -92,10 +92,10 @@ pat::Particle createPatParticle(const Run3ScoutingElectron& scoutingElectron) {
   return patParticle;
 }
 
-pat::Electron createPatElectron(const Run3ScoutingElectron& scoutingElectron, const int bestTrackIndex) {
+pat::Electron createPatElectron(const Run3ScoutingElectron& scoutingElectron, const int bestTrackIndex, const bool saveBestTrackIndex) {
   // convert to reco::Electron
   reco::GsfElectron recoGsfElectron = createRecoGsfElectron(scoutingElectron);
-
+  
   // create reco::GsfTrack from best track
   if (bestTrackIndex >= 0) {
     reco::GsfTrack gsfTrack = createRecoGsfTrack(scoutingElectron, bestTrackIndex);
@@ -107,6 +107,9 @@ pat::Electron createPatElectron(const Run3ScoutingElectron& scoutingElectron, co
     gsfElectronCores.push_back(gsfElectronCore);
 
     recoGsfElectron.setCore(reco::GsfElectronCoreRef(&gsfElectronCores, 0));
+    
+    // set charge
+    recoGsfElectron.setCharge(gsfTrack.charge());
   }
 
   // convert to pat::Electron
@@ -119,6 +122,11 @@ pat::Electron createPatElectron(const Run3ScoutingElectron& scoutingElectron, co
 
   // add original scoutingElectron as UserData
   patElectron.addUserData<Run3ScoutingElectron>("ScoutingElectron", scoutingElectron, /*trainsientOnly*/true);
+  
+  // save best track index
+  if (saveBestTrackIndex) {
+    patElectron.addUserInt("ScoutingElectronBestTrackIndex", bestTrackIndex);
+  }
 
   return patElectron;
 }
