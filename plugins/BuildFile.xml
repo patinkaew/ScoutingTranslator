@@ -1,0 +1,10 @@
+<use name="FWCore/Framework"/>
+<use name="FWCore/ParameterSet"/>
+<use name="FWCore/PluginManager"/>
+<use name="PhysicsTools/PatAlgos"/>
+<use name="DataFormats/Common"/>
+<use name="DataFormats/TrackReco"/>
+<use name="PhysicsTools/ScoutingTranslator"/>
+<library file="*.cc" name="PhysicsToolsScoutingTranslatorPlugins">
+  <flags EDM_PLUGIN="1"/>
+</library>
