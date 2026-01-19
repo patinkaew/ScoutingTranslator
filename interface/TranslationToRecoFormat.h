@@ -68,12 +68,16 @@ reco::Photon createRecoPhoton(const Run3ScoutingPhoton&);
 reco::Track createRecoTrack(const Run3ScoutingTrack&);
 // create reco::Track from track information in Run3ScoutingParticle and Run3ScoutingVertex (PrimaryVertex)
 reco::Track createRecoTrack(const Run3ScoutingParticle&, const Run3ScoutingVertexCollection&);
-// add to reco::Track with information from Run3ScoutingParticle
-reco::Track& createRecoTrack(const Run3ScoutingTrack&, const Run3ScoutingParticle&, reco::Track&);
 // create reco::Track from combining information in Run3ScoutingTrack and Run3ScoutingParticle
 reco::Track createRecoTrack(const Run3ScoutingTrack&, const Run3ScoutingParticle&);
 // create reco::Track from track information in Run3ScoutingMuon
 reco::Track createRecoTrack(const Run3ScoutingMuon&);
+// build hitPattern
+void buildHitPattern(const Run3ScoutingTrack&, reco::Track&, pat::PackedCandidate::LostInnerHits, uint16_t);
+// build hitPattern with information from Run3ScoutingTrack alone
+void buildHitPattern(const Run3ScoutingTrack&, reco::Track&);
+// build hitPattern combing information from Run3ScoutingTrack and Run3ScoutingParticle
+void buildHitPattern(const Run3ScoutingTrack&, reco::Track&, const Run3ScoutingParticle&);
 
 /* Vertex */
 reco::Vertex createRecoVertex(const Run3ScoutingVertex&);

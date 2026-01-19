@@ -311,8 +311,12 @@ reco::Track createRecoTrack(const Run3ScoutingTrack& scoutingTrack) {
   reco::TrackBase::TrackQuality quality(reco::TrackBase::confirmed); // confirmed
   
   // the rests are default: t0 = 0, beta = 0, covt0t0 = -1, covbetabeta = -1 
+  reco::Track recoTrack(chi2, ndof, referencePoint, momentum, charge, cov, algo, quality);
+  
+  // build hitPattern
+  buildHitPattern(scoutingTrack, recoTrack);
 
-  return reco::Track(chi2, ndof, referencePoint, momentum, charge, cov, algo, quality);
+  return recoTrack;
 }
 
 reco::Track createRecoTrack(const Run3ScoutingParticle& scoutingPFCandidate, const Run3ScoutingVertexCollection& scoutingPrimaryVertexCollection) {
@@ -388,16 +392,23 @@ reco::Track createRecoTrack(const Run3ScoutingParticle& scoutingPFCandidate, con
   return recoTrack;
 }
 
-reco::Track& createRecoTrack(const Run3ScoutingTrack &scoutingTrack, const Run3ScoutingParticle &scoutingPFCandidate, reco::Track &recoTrack) {
+reco::Track createRecoTrack(const Run3ScoutingTrack& scoutingTrack, const Run3ScoutingParticle& scoutingPFCandidate) {
+  // first build reco::Track from scoutingTrack
+  reco::Track recoTrack = createRecoTrack(scoutingTrack);
+
   // set quality from scoutingPFCandidate
   recoTrack.setQualityMask(scoutingPFCandidate.quality());
-  
+
+  // build HitPattern 
+  buildHitPattern(scoutingTrack, recoTrack, scoutingPFCandidate);
+
+  return recoTrack;
+}
+
+void buildHitPattern(const Run3ScoutingTrack &scoutingTrack, reco::Track &recoTrack, pat::PackedCandidate::LostInnerHits lost_inner_hits, uint16_t first_hit) {
   // build hitPattern by combining information from scoutingTrack and scoutingPFCandidate
   // the following steps are similar to pat::PackedCandidate unpackTrk()
   // https://github.com/cms-sw/cmssw/blob/master/DataFormats/PatCandidates/src/PackedCandidate.cc#L219
-
-  // retrieve information from scoutingPFCandidate
-  auto lost_inner_hits = static_cast<pat::PackedCandidate::LostInnerHits>(static_cast<int8_t>(scoutingPFCandidate.lostInnerHits()));
 
   // retrieve information from scoutingTrack
   int number_of_pixel_hits = scoutingTrack.tk_nValidPixelHits();
@@ -448,9 +459,6 @@ reco::Track& createRecoTrack(const Run3ScoutingTrack &scoutingTrack, const Run3S
   number_of_strip_layers_with_measurement = number_of_strip_layers_with_measurement > number_of_strip_layers ? number_of_strip_layers : number_of_strip_layers_with_measurement;
   // number of strip layers with measurement cannot exceed number of strip hits
   number_of_strip_layers_with_measurement = number_of_strip_layers_with_measurement > number_of_strip_hits ? number_of_strip_hits : number_of_strip_layers_with_measurement;
-
-  // now, proceed similar to PackedCandidate
-  uint16_t first_hit = 0; // assume 0 since ScoutingTrack does not save HitPattern
 
   int i = 0;
   
@@ -559,16 +567,16 @@ reco::Track& createRecoTrack(const Run3ScoutingTrack &scoutingTrack, const Run3S
 
   //std::cout << "pixel hits expected: " << number_of_pixel_hits << " get: " << recoTrack.hitPattern().numberOfValidPixelHits() << " strip hits expected: " << number_of_strip_hits << " get: " << recoTrack.hitPattern().numberOfValidStripHits();
   //std::cout << " layers with measurement expect: " << number_of_tracker_layers_with_measurement << " get: " << recoTrack.hitPattern().trackerLayersWithMeasurement() << std::endl;
-
-  return recoTrack;
 }
 
-reco::Track createRecoTrack(const Run3ScoutingTrack& scoutingTrack, const Run3ScoutingParticle& scoutingPFCandidate) {
-  // first build reco::Track from scoutingTrack
-  reco::Track recoTrack = createRecoTrack(scoutingTrack);
+void buildHitPattern(const Run3ScoutingTrack &scoutingTrack, reco::Track &recoTrack) {
+  // assume oneLostInnerHit and first_hit = 0 since scouting track did not save hitPattern
+  buildHitPattern(scoutingTrack, recoTrack, pat::PackedCandidate::oneLostInnerHit, /*first_hit*/0);
+}
 
-  // use information from scoutingPFCandidate
-  return createRecoTrack(scoutingTrack, scoutingPFCandidate, recoTrack);
+void buildHitPattern(const Run3ScoutingTrack &scoutingTrack, reco::Track &recoTrack, const Run3ScoutingParticle &scoutingPFCandidate) {
+  // assume first_hit = 0 since scouting track did not save hitPattern
+  buildHitPattern(scoutingTrack, recoTrack, static_cast<pat::PackedCandidate::LostInnerHits>(static_cast<int8_t>(scoutingPFCandidate.lostInnerHits())), /*first_hit*/0);
 }
 
 reco::Track createRecoTrack(const Run3ScoutingMuon& scoutingMuon) {
