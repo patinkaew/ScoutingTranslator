@@ -46,12 +46,12 @@ Run3ScoutingParticle2RecoPFCandidateProducer::Run3ScoutingParticle2RecoPFCandida
   produces<reco::PFCandidateCollection>();
   if (!primaryVertex_tag_.label().empty()) {
     primaryVertex_token_ = consumes(primaryVertex_tag_);
-    produces<reco::Track>("pftrack");
+    produces<reco::TrackCollection>("pftrack");
   }
   if (!track_tag_.label().empty() && !matchTrackIndex_tag_.label().empty()) {
     track_token_ = consumes(track_tag_);
     matchTrackIndex_token_ = consumes(matchTrackIndex_tag_);
-    produces<reco::Track>("track");
+    produces<reco::TrackCollection>("track");
   }
 }
 
@@ -78,9 +78,9 @@ void Run3ScoutingParticle2RecoPFCandidateProducer::produce(edm::Event& iEvent, e
   
   // build tracks from track parameters in Run3ScoutingParticle
   auto out_pftrack_ptr = std::make_unique<reco::TrackCollection>();
-  reco::TrackRefProd out_pftrack_refProd = iEvent.getRefBeforePut<reco::TrackCollection>("pftrack");
   if (!primaryVertex_tag_.label().empty()) {
     edm::Handle<Run3ScoutingVertexCollection> pv_handle = iEvent.getHandle(primaryVertex_token_);
+    reco::TrackRefProd out_pftrack_refProd = iEvent.getRefBeforePut<reco::TrackCollection>("pftrack");
     for (unsigned int ipart = 0; ipart < particle_handle->size(); ipart++) {
       const auto &part = (*particle_handle)[ipart];
       if (!hltScoutingRun3::hasTrack(part)) continue;
@@ -99,10 +99,10 @@ void Run3ScoutingParticle2RecoPFCandidateProducer::produce(edm::Event& iEvent, e
   
   // build tracks from matching Run3ScoutingParticle and Run3ScoutingTrack
   auto out_track_ptr = std::make_unique<reco::TrackCollection>();
-  reco::TrackRefProd out_track_refProd = iEvent.getRefBeforePut<reco::TrackCollection>("track");
   if (!track_tag_.label().empty() && !matchTrackIndex_tag_.label().empty()) {
     edm::Handle<Run3ScoutingTrackCollection> track_handle = iEvent.getHandle(track_token_);
     edm::Handle<edm::ValueMap<int>> matchTrackIndex_handle = iEvent.getHandle(matchTrackIndex_token_);
+    reco::TrackRefProd out_track_refProd = iEvent.getRefBeforePut<reco::TrackCollection>("track");
     for (unsigned int ipart = 0; ipart < particle_handle->size(); ipart++) {
       const auto &part = (*particle_handle)[ipart];
       if (!hltScoutingRun3::hasTrack(part)) continue;
