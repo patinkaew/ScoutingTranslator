@@ -45,18 +45,18 @@ pat::Muon createPatMuon(const Run3ScoutingMuon& scoutingMuon) {
 /***************/
 /* PFCandidate */
 /***************/
-pat::PFParticle createPatPFParticle(const Run3ScoutingParticle& scoutingPFCandidate) {
-  // convert to reco::PFCandidate
-  reco::PFCandidate recoPFCandidate = createRecoPFCandidate(scoutingPFCandidate);
-
-  // convert to pat::PFParticle 
-  pat::PFParticle patPFParticle(recoPFCandidate);
-
-  // add original scoutingPFCandidate as UserData
-  patPFParticle.addUserData<Run3ScoutingParticle>("ScoutingPFCandidate", scoutingPFCandidate, /*trainsientOnly*/true);
-
-  return patPFParticle;
-}
+//pat::PFParticle createPatPFParticle(const Run3ScoutingParticle& scoutingPFCandidate) {
+//  // convert to reco::PFCandidate
+//  reco::PFCandidate recoPFCandidate = createRecoPFCandidate(scoutingPFCandidate);
+//
+//  // convert to pat::PFParticle 
+//  pat::PFParticle patPFParticle(recoPFCandidate);
+//
+//  // add original scoutingPFCandidate as UserData
+//  patPFParticle.addUserData<Run3ScoutingParticle>("ScoutingPFCandidate", scoutingPFCandidate, /*trainsientOnly*/true);
+//
+//  return patPFParticle;
+//}
 
 /*******/
 /* Jet */

@@ -28,7 +28,7 @@ pat::Particle createPatParticle(const Run3ScoutingMuon&);
 pat::Muon createPatMuon(const Run3ScoutingMuon&);
 
 /* PFCandidate */
-pat::PFParticle createPatPFParticle(const Run3ScoutingParticle&);
+//pat::PFParticle createPatPFParticle(const Run3ScoutingParticle&);
 
 /* Jet */
 pat::Jet createPatJet(const Run3ScoutingPFJet&);
