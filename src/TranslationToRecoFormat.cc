@@ -625,7 +625,7 @@ reco::Track createRecoTrack(const Run3ScoutingMuon& scoutingMuon) {
   reco::Track recoTrack(chi2, ndof, referencePoint, momentum, charge, cov, algo, quality);
   
   // set hit pattern
-  recoTrack.setHitPattern(reco::HitPattern(scoutingMuon.trk_hitPattern()));
+  //recoTrack.setHitPattern(reco::HitPattern(scoutingMuon.trk_hitPattern()));
 
   return recoTrack;
 }
