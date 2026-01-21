@@ -30,6 +30,13 @@ recoScoutingPFCandidate = cms.EDProducer("Run3ScoutingParticle2RecoPFCandidatePr
 )
 
 #########
+# PFJet #
+#########
+recoScoutingPFJet = cms.EDProducer("SimpleRun3ScoutingPFJet2RecoPFJetProducer",
+    src = cms.InputTag("hltScoutingPFPacker"),
+)
+
+#########
 # Track #
 #########
 recoScoutingTrack = cms.EDProducer("SimpleRun3ScoutingTrack2RecoTrackProducer",
@@ -64,6 +71,8 @@ scoutingTranslationTask = cms.Task(
     # PFCandidate
     scoutingParticleMatchTrackIndex,
     recoScoutingPFCandidate,
+    # PFJet
+    recoScoutingPFJet,
     # Track
     recoScoutingTrack,
     scoutingLostTrack,
