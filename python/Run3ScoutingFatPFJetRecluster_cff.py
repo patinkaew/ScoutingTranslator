@@ -7,7 +7,7 @@ recoScoutingFatPFJetRecluster = ak4PFJets.clone(
     jetPtMin = 170.0,
 )
 
-from  PhysicsTools.PatAlgos.recoLayer0.jetCorrFactors_cfi import *
+from PhysicsTools.PatAlgos.recoLayer0.jetCorrFactors_cfi import *
 scoutingFatPFJetReclusterCorrFactors = patJetCorrFactors.clone(
     src = "recoScoutingFatPFJetRecluster",
     levels = cms.vstring(
@@ -15,8 +15,21 @@ scoutingFatPFJetReclusterCorrFactors = patJetCorrFactors.clone(
         "L2Relative",
         "L3Absolute",
         "L2L3Residual"),
-    payload = cms.string('AK8PFHLT'),
+    payload = cms.string("AK8PFHLT"),
     primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+)
+
+from RecoJets.JetAssociationProducers.ak4JTA_cff import ak4JetTracksAssociatorAtVertex
+scoutingFatPFJetReclusterTracksAssociatorAtVertex = ak4JetTracksAssociatorAtVertex.clone(
+    jets = cms.InputTag("recoScoutingFatPFJetRecluster"),
+    coneSize = cms.double(0.4),
+    tracks = cms.InputTag("recoScoutingTrack"),
+    pvSrc = cms.InputTag("scoutingVerticesPF"),
+)
+
+from PhysicsTools.PatAlgos.recoLayer0.jetTracksCharge_cff import patJetCharge
+scoutingFatPFJetReclusterCharge = patJetCharge.clone(
+    src = cms.InputTag("scoutingFatPFJetReclusterTracksAssociatorAtVertex"),
 )
 
 scoutingFatPFJetReclusterPrimaryVertexAssociation = cms.EDProducer("PFCandidatePrimaryVertexSorter",
@@ -126,7 +139,8 @@ patScoutingFatPFJetRecluster = _patJets.clone(
         "scoutingFatPFJetReclusterHLTParticleNetONNXJetTagsAK8:probQCD0hf",
         ],
     addAssociatedTracks = False,
-    addJetCharge = False,
+    addJetCharge = True,
+    jetChargeSource = "scoutingFatPFJetReclusterCharge",
     addGenPartonMatch = False,
     embedGenPartonMatch = False,
     addGenJetMatch = True,
@@ -150,6 +164,7 @@ scoutingFatPFJetRecluster2Table = simplePATJetFlatTableProducer.clone(
     variables = cms.PSet(
         PFJetVariables,
         rawFactor = Var("1.-jecFactor('Uncorrected')", float, doc="1 - Factor to get back to raw pT", precision=10),
+        charge = Var("jetCharge()", float, doc="charge", precision=10),
         hltPNetAK8_probHtt = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHtt'):-1", float, doc="HLT PNet AK8 tagger Htt raw score", precision=10),
         hltPNetAK8_probHtm = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHtm'):-1", float, doc="HLT PNet AK8 tagger Htm raw score", precision=10),
         hltPNetAK8_probHte = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHte'):-1", float, doc="HLT PNet AK8 tagger Hte raw score", precision=10),
@@ -184,11 +199,13 @@ from PhysicsTools.NanoAOD.jetMC_cff import *
 scoutingFatPFJetRecluster2MCTable = fatJetMCTable.clone(
     src = scoutingFatPFJetRecluster2Table.src,
     name = scoutingFatPFJetRecluster2Table.name,
+    cut = scoutingFatPFJetRecluster2Table.cut,
 )
 
 scoutingFatPFJetRecluster2Task = cms.Task(
         recoScoutingFatPFJetRecluster, # jet clustering
         scoutingFatPFJetReclusterCorrFactors, # JEC
+        scoutingFatPFJetReclusterTracksAssociatorAtVertex, scoutingFatPFJetReclusterCharge, # jet charge
         scoutingFatPFJetReclusterPrimaryVertexAssociation, # pv association
         scoutingFatPFJetReclusterHLTParticleNetJetTagsInfosAK8, scoutingFatPFJetReclusterHLTParticleNetONNXJetTagsAK8, # HLTPNet tagging
         patScoutingFatPFJetRecluster # pat-ify
