@@ -31,13 +31,15 @@ To test the capatibilities, the following new derived objects can be created fro
 - ScoutingPFJet
     - improve GenJet matching
 - ScoutingPFJetRecluster
-    - improve GenJet matching
-    - add GenPartonMatch, JetFlavourInfo
+    - add HLT JEC
     - add HLTPNet tagger
-- ScoutingFatPFJetRecluster
     - improve GenJet matching
     - add GenPartonMatch, JetFlavourInfo
+- ScoutingFatPFJetRecluster
+    - add HLT JEC
     - add HLTPNetAK8 tagger
+    - improve GenJet matching
+    - add GenPartonMatch, JetFlavourInfo
 
 A set of simple customisations to add several new objects to ScoutingNano are all included. These are designed to extended base ScoutingNano.
 

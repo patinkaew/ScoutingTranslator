@@ -2,6 +2,18 @@ import FWCore.ParameterSet.Config as cms
 
 from PhysicsTools.ScoutingTranslator.Run3ScoutingTranslation_cff import recoScoutingPFJet
 
+from  PhysicsTools.PatAlgos.recoLayer0.jetCorrFactors_cfi import *
+scoutingPFJetCorrFactors = patJetCorrFactors.clone(
+    src = "recoScoutingPFJet",
+    levels = cms.vstring(
+        "L1FastJet",
+        "L2Relative",
+        "L3Absolute",
+        "L2L3Residual"),
+    payload = cms.string('AK4PFHLT'),
+    primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+)
+
 from PhysicsTools.PatAlgos.mcMatchLayer0.jetMatch_cfi import patJetGenJetMatch, patJetPartonMatch
 scoutingPFJetGenJetMatch = patJetGenJetMatch.clone(
     src = cms.InputTag("recoScoutingPFJet"),
@@ -19,8 +31,10 @@ scoutingPFJetGenPartonMatch = patJetPartonMatch.clone(
 from PhysicsTools.PatAlgos.producersLayer1.jetProducer_cfi import _patJets
 patScoutingPFJet = _patJets.clone(
     jetSource = "recoScoutingPFJet",
-    addJetCorrFactors = False,
-    jetCorrFactorsSource = [],
+    addJetCorrFactors = True,
+    jetCorrFactorsSource = [
+        "scoutingPFJetCorrFactors",
+        ],
     addBTagInfo = False,
     addDiscriminators = False,
     discriminatorSources = [],
@@ -47,6 +61,7 @@ scoutingPFJet2Table = simplePATJetFlatTableProducer.clone(
     doc = cms.string(""),
     variables = cms.PSet(
         PFJetVariables,
+        rawFactor = Var("1.-jecFactor('Uncorrected')", float, doc="1 - Factor to get back to raw pT", precision=10),
     ),
     externalVariables = cms.PSet(),
 )
@@ -63,6 +78,7 @@ scoutingPFJet2MCTable = simplePATJetFlatTableProducer.clone(
 
 scoutingPFJet2Task = cms.Task(
     recoScoutingPFJet, # reco-ify
+    scoutingPFJetCorrFactors, # JEC
     patScoutingPFJet # pat-ify
 )
 scoutingPFJet2TableTask = cms.Task(scoutingPFJet2Task, scoutingPFJet2Table)

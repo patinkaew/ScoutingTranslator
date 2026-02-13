@@ -7,6 +7,18 @@ recoScoutingFatPFJetRecluster = ak4PFJets.clone(
     jetPtMin = 170.0,
 )
 
+from  PhysicsTools.PatAlgos.recoLayer0.jetCorrFactors_cfi import *
+scoutingFatPFJetReclusterCorrFactors = patJetCorrFactors.clone(
+    src = "recoScoutingFatPFJetRecluster",
+    levels = cms.vstring(
+        "L1FastJet",
+        "L2Relative",
+        "L3Absolute",
+        "L2L3Residual"),
+    payload = cms.string('AK8PFHLT'),
+    primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+)
+
 scoutingFatPFJetReclusterPrimaryVertexAssociation = cms.EDProducer("PFCandidatePrimaryVertexSorter",
     assignment = cms.PSet(
         DzCutForChargedFromPUVtxs = cms.double(0.2),
@@ -95,8 +107,10 @@ scoutingFatPFJetReclusterHLTParticleNetONNXJetTagsAK8 = cms.EDProducer("BoostedJ
 from PhysicsTools.PatAlgos.producersLayer1.jetProducer_cfi import _patJets
 patScoutingFatPFJetRecluster = _patJets.clone(
     jetSource = "recoScoutingFatPFJetRecluster",
-    addJetCorrFactors = False,
-    jetCorrFactorsSource = [],
+    addJetCorrFactors = True,
+    jetCorrFactorsSource = [
+        "scoutingFatPFJetReclusterCorrFactors",
+        ],
     addBTagInfo = True,
     addDiscriminators = True,
     discriminatorSources = [
@@ -135,7 +149,7 @@ scoutingFatPFJetRecluster2Table = simplePATJetFlatTableProducer.clone(
     cut = cms.string(""),
     variables = cms.PSet(
         PFJetVariables,
-        #rawFactor = Var("1.-jecFactor('Uncorrected')", float, doc="1 - Factor to get back to raw pT", precision=10),
+        rawFactor = Var("1.-jecFactor('Uncorrected')", float, doc="1 - Factor to get back to raw pT", precision=10),
         hltPNetAK8_probHtt = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHtt'):-1", float, doc="HLT PNet AK8 tagger Htt raw score", precision=10),
         hltPNetAK8_probHtm = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHtm'):-1", float, doc="HLT PNet AK8 tagger Htm raw score", precision=10),
         hltPNetAK8_probHte = Var("?(pt>=200)&&(abs(eta)<=2.5)?bDiscriminator('scoutingFatPFJetReclusterHLTParticleNetONNXJetTags:probHte'):-1", float, doc="HLT PNet AK8 tagger Hte raw score", precision=10),
@@ -174,6 +188,7 @@ scoutingFatPFJetRecluster2MCTable = fatJetMCTable.clone(
 
 scoutingFatPFJetRecluster2Task = cms.Task(
         recoScoutingFatPFJetRecluster, # jet clustering
+        scoutingFatPFJetReclusterCorrFactors, # JEC
         scoutingFatPFJetReclusterPrimaryVertexAssociation, # pv association
         scoutingFatPFJetReclusterHLTParticleNetJetTagsInfosAK8, scoutingFatPFJetReclusterHLTParticleNetONNXJetTagsAK8, # HLTPNet tagging
         patScoutingFatPFJetRecluster # pat-ify

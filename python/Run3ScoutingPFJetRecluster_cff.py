@@ -6,6 +6,18 @@ recoScoutingPFJetRecluster = ak4PFJets.clone(
     jetPtMin = 20,
 )
 
+from  PhysicsTools.PatAlgos.recoLayer0.jetCorrFactors_cfi import *
+scoutingPFJetReclusterCorrFactors = patJetCorrFactors.clone(
+    src = "recoScoutingPFJetRecluster",
+    levels = cms.vstring(
+        "L1FastJet",
+        "L2Relative",
+        "L3Absolute",
+        "L2L3Residual"),
+    payload = cms.string('AK4PFHLT'),
+    primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+)
+
 scoutingPFJetReclusterPrimaryVertexAssociation = cms.EDProducer("PFCandidatePrimaryVertexSorter",
     assignment = cms.PSet(
         DzCutForChargedFromPUVtxs = cms.double(0.2),
@@ -92,8 +104,10 @@ scoutingPFJetReclusterHLTParticleNetONNXJetTags = cms.EDProducer("BoostedJetONNX
 from PhysicsTools.PatAlgos.producersLayer1.jetProducer_cfi import _patJets
 patScoutingPFJetRecluster = _patJets.clone(
     jetSource = "recoScoutingPFJetRecluster",
-    addJetCorrFactors = False,
-    jetCorrFactorsSource = [],
+    addJetCorrFactors = True,
+    jetCorrFactorsSource = [
+        "scoutingPFJetReclusterCorrFactors",
+        ],
     addBTagInfo = True,
     addDiscriminators = True,
     discriminatorSources = [
@@ -129,6 +143,7 @@ scoutingPFJetRecluster2Table = simplePATJetFlatTableProducer.clone(
     cut = cms.string(""),
     variables = cms.PSet(
         PFJetVariables,
+        rawFactor = Var("1.-jecFactor('Uncorrected')", float, doc="1 - Factor to get back to raw pT", precision=10),
         hltPNet_probtauhp = Var("?(pt>=5)&&(abs(eta)<=2.6)?bDiscriminator('scoutingPFJetReclusterHLTParticleNetONNXJetTags:probtauhp'):-1", float, doc="HLT PNet tagger tauhp raw score", precision=10),
         hltPNet_probtauhm = Var("?(pt>=5)&&(abs(eta)<=2.6)?bDiscriminator('scoutingPFJetReclusterHLTParticleNetONNXJetTags:probtauhm'):-1", float, doc="HLT PNet tagger tauhm raw score", precision=10),
         hltPNet_probb = Var("?(pt>=5)&&(abs(eta)<=2.6)?bDiscriminator('scoutingPFJetReclusterHLTParticleNetONNXJetTags:probb'):-1", float, doc="HLT PNet tagger b raw score", precision=10),
@@ -167,6 +182,7 @@ scoutingPFJetRecluster2MCTable = jetMCTable.clone(
 
 scoutingPFJetRecluster2Task = cms.Task(
         recoScoutingPFJetRecluster, # jet clustering
+        scoutingPFJetReclusterCorrFactors, # JEC
         scoutingPFJetReclusterPrimaryVertexAssociation, # pv association
         scoutingPFJetReclusterHLTParticleNetJetTagInfos, scoutingPFJetReclusterHLTParticleNetONNXJetTags, # HLTPNet tagging
         patScoutingPFJetRecluster, # pat-ify
