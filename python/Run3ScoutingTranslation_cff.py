@@ -61,7 +61,7 @@ recoScoutingTrackMerged = cms.EDProducer("CandMerger",
 # Vertex #
 ##########
 recoScoutingPrimaryVertex = cms.EDProducer("SimpleRun3ScoutingVertex2RecoVertexProducer",
-    src = cms.InputTag("hltScoutingPrimaryVertexPacker"),
+    src = cms.InputTag("hltScoutingPrimaryVertexPacker", "primaryVtx"),
 )
 
 scoutingTranslationTask = cms.Task(
