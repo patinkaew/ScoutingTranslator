@@ -20,6 +20,7 @@
 <use name="DataFormats/HcalDetId"/>
 <use name="DataFormats/HcalRecHit"/>
 <use name="DataFormats/ParticleFlowReco"/>
+<use name="PhysicsTools/NanoAOD"/>
 <use name="SimGeneral/HepPDTRecord"/>
 <use name="Geometry/CaloGeometry"/>
 <export>
