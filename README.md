@@ -35,11 +35,13 @@ To test the capatibilities, the following new derived objects can be created fro
     - add HLTPNet tagger
     - improve GenJet matching
     - add GenPartonMatch, JetFlavourInfo
+    - add JetCharge
 - ScoutingFatPFJetRecluster
     - add HLT JEC
     - add HLTPNetAK8 tagger
     - improve GenJet matching
     - add GenPartonMatch, JetFlavourInfo
+    - add JetCharge
 
 A set of simple customisations to add several new objects to ScoutingNano are all included. These are designed to extended base ScoutingNano.
 
@@ -54,10 +56,15 @@ cd CMSSW_16_0_1/src
 cmsenv
 ```
 
-This package is designed to be included in PhysicsTools, so we add
+This package is designed to be included in ```PhysicsTools```.
+If you need other packages under ```PhysicsTools``` (e.g. ```PhysicsTools/Scouting```, ```PhysicsTools/PatAlgos```, ```PhysicsTools/NanoAOD```), you should add them first.
+Otherwise, you can initiate ```src``` directory and create ```PhysicsTools```:
 ```
-git cms-addpkg PhysicsTools
+git cms-init
+mkdir PhysicsTools
 ```
+
+Doing ```git cms-init``` should setup CMSSW directory correctly so that if you need other packages later, you can add them.
 
 Then, we can clone this package
 ```
