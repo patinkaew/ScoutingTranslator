@@ -12,6 +12,7 @@ scoutingPFJetCorrFactors = patJetCorrFactors.clone(
         "L2L3Residual"),
     payload = cms.string("AK4PFHLT"),
     primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+    rho = cms.InputTag("hltScoutingPFPacker:rho"),
 )
 
 from PhysicsTools.PatAlgos.mcMatchLayer0.jetMatch_cfi import patJetGenJetMatch, patJetPartonMatch

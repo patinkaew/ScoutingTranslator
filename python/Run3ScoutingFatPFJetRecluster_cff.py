@@ -17,6 +17,7 @@ scoutingFatPFJetReclusterCorrFactors = patJetCorrFactors.clone(
         "L2L3Residual"),
     payload = cms.string("AK8PFHLT"),
     primaryVertices = cms.InputTag("recoScoutingPrimaryVertex"),
+    rho = cms.InputTag("hltScoutingPFPacker:rho"),
 )
 
 from RecoJets.JetAssociationProducers.ak4JTA_cff import ak4JetTracksAssociatorAtVertex
