@@ -399,7 +399,11 @@ reco::Track createRecoTrack(const Run3ScoutingTrack& scoutingTrack, const Run3Sc
   // set quality from scoutingPFCandidate
   recoTrack.setQualityMask(scoutingPFCandidate.quality());
 
-  // build HitPattern 
+  // build HitPattern
+  // createRecoTrack(scoutingTrack) above already filled a HitPattern under the
+  // oneLostInnerHit assumption; clear it, otherwise the hits are appended twice
+  // and every track carries a spurious missing inner hit.
+  recoTrack.resetHitPattern();
   buildHitPattern(scoutingTrack, recoTrack, scoutingPFCandidate);
 
   return recoTrack;
